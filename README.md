@@ -51,7 +51,7 @@ Değerlendirme ölçütleri (her biri 2 puan):
 
 **Araştırma sorusu:** Penguenlerde gaga uzunluğu arttıkça gaga derinliği artar mı, azalır mı? Cevap, türü hesaba katıp katmamamıza bağlı mı?
 
-**Veri:** [`palmerpenguins`](https://allisonhorst.github.io/palmerpenguins/) paketi. Antarktika'daki Palmer Takımadaları'nda ölçülen Adelie, Chinstrap ve Gentoo penguenleri; eksik ölçümler çıkarıldıktan sonra 333 birey.
+**Veri:** Antarktika'daki Palmer Takımadaları'nda ölçülen Adelie, Chinstrap ve Gentoo penguenleri ([`palmerpenguins`](https://allisonhorst.github.io/palmerpenguins/), Palmer Station LTER). Ham veri [`data/penguenler.csv`](data/penguenler.csv) dosyasındadır (344 birey) ve analizde `read_csv()` ile okunur. Eksik ölçümler çıkarıldıktan sonra 333 birey kalır.
 
 **Ana bulgu (Simpson paradoksu):** Tüm penguenler birlikte incelendiğinde gaga uzunluğu ile derinliği arasındaki korelasyon **negatiftir** (r = −0,23). Veri türlere ayrıldığında ise **her türün kendi içinde ilişki pozitiftir** (r = 0,39–0,65). Genel negatif eğilimi oluşturan şey türler arasındaki büyüklük farkıdır: Gentoo hem en ağır tür hem de en sığ gagaya sahiptir.
 
@@ -96,6 +96,9 @@ Metindeki tüm sayılar elle yazılmamıştır; render sırasında R ile veriden
 
 ```
 .
+├── data/
+│   ├── penguenler.csv    # Ham veri (344 penguen), read_csv() ile okunur
+│   └── veri_hazirla.R    # CSV'nin palmerpenguins paketinden nasıl üretildiği
 ├── poster.qmd            # Posterin kaynak dosyası (metin + R kodu)
 ├── poster-stil.html      # Şablona ek CSS stilleri (yerleşim)
 ├── poppins.css           # Poppins yazı tipi ve lacivert (#000080) renk teması
@@ -116,8 +119,7 @@ Gerekenler: [R](https://cran.r-project.org/), [Quarto](https://quarto.org/) (RSt
 1. Paketleri bir kez kurun (R Console):
 
    ```r
-   install.packages(c("tidyverse", "palmerpenguins", "processx", "rmarkdown",
-                      "ragg", "systemfonts"))
+   install.packages(c("tidyverse", "processx", "rmarkdown", "ragg", "systemfonts"))
    ```
 
 2. Taslak figürü üretin:

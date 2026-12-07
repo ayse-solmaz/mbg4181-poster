@@ -2,9 +2,11 @@
 # Çalıştırınca klasöre taslak_figur.png kaydedilir.
 
 library(tidyverse)
-library(palmerpenguins)
 
-peng <- penguins |>
+# Veriyi data/ klasöründen oku
+penguenler <- read_csv("data/penguenler.csv", show_col_types = FALSE)
+
+peng <- penguenler |>
   drop_na(bill_length_mm, bill_depth_mm)
 
 # İlk deneme: tüm penguenler tek renk, tek regresyon çizgisi

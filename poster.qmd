@@ -65,7 +65,6 @@ references:
 knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
                       dev = "ragg_png", dpi = 300, fig.width = 8, fig.height = 6)
 library(tidyverse)
-library(palmerpenguins)
 
 # Grafiklerde de Poppins kullan: bilgisayarda kurulu değilse fonts/ klasöründen yükle
 if (!"Poppins" %in% c(systemfonts::system_fonts()$family,
@@ -76,8 +75,11 @@ systemfonts::register_font(
   italic = "fonts/Poppins-Italic.ttf", bolditalic = "fonts/Poppins-BoldItalic.ttf"
 )
 
+# Veriyi data/ klasöründen oku
+penguenler <- read_csv("data/penguenler.csv", show_col_types = FALSE)
+
 # Eksik ölçümü olan satırları çıkar
-peng <- penguins |>
+peng <- penguenler |>
   drop_na(bill_length_mm, bill_depth_mm, body_mass_g, sex)
 
 tur_renk <- c(Adelie = "#E69F00", Chinstrap = "#8B5FBF", Gentoo = "#1B9E77")
@@ -110,10 +112,10 @@ r_tur    <- peng |>
 
 ## Veri ve yöntem
 
-- **Veri:** `palmerpenguins` paketi [@horst2020]; eksik ölçümler çıkarıldıktan sonra **`r n_toplam` birey**.
-- **Araçlar:** R, `tidyverse` (`dplyr`, `ggplot2`) ve Quarto [@wickham2023].
+- **Veri:** Palmer penguen ölçümleri [@horst2020], `data/penguenler.csv` (`r nrow(penguenler)` birey); eksik ölçümler çıkarıldıktan sonra **`r n_toplam` birey**.
+- **Araçlar:** R, `tidyverse` (`readr`, `dplyr`, `ggplot2`) ve Quarto [@wickham2023].
 - **Adımlar:**
-  1. `drop_na()` ile eksik satırları temizleme
+  1. `read_csv()` ile veriyi okuma, `drop_na()` ile eksik satırları temizleme
   2. `group_by()` + `summarise()` ile tür bazında özet ve Pearson korelasyonu
   3. `ggplot2` ile görselleştirme, `geom_smooth(method = "lm")` ile doğrusal eğilim
 
