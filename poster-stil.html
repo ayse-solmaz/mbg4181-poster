@@ -1,0 +1,88 @@
+<style>
+/* Poster için ek stiller (docposter'ın kendi dosyalarına dokunmadan).
+   Bu stiller sayfada şablonun CSS'inden önce yüklendiği için
+   daha özgül seçiciler ve gerektiğinde !important kullanıldı. */
+
+/* İçerik satırı başlığın hemen altından başlasın ve sayfanın kalanını doldursun */
+.slides.fill-page {
+  align-content: stretch !important;
+  grid-template-rows: auto 1fr;
+}
+
+/* Her sütun sayfanın altına kadar uzansın: boşluk blokların arasına değil,
+   kutuların içine dağılsın (kutu altları hizalı görünür) */
+.slides > section.level1 {
+  display: flex;
+  flex-direction: column;
+}
+.slides > section.level1 > .level2 {
+  flex-grow: 1;
+}
+
+/* Blok içindeki her öğe tam genişlik (şablon varsayılanı iki sütun) */
+.slides .level2 > * {
+  flex: 100% !important;
+}
+
+/* Okunabilir yazı boyutu (A0) */
+.slides .level2 {
+  font-size: 1.3em;
+  line-height: 1.4;
+}
+
+/* Blok başlıkları uzunsa alt satıra geçebilsin */
+.slides .level2 h2 {
+  height: auto !important;
+  min-height: var(--h2-height);
+}
+
+/* Numaralı listede şablonun madde işaretini kaldır */
+.slides .level2 ol li::before {
+  content: none !important;
+}
+
+/* Şekil atıfları ve kaynaklardaki bağlantılar düz metin gibi görünsün */
+.slides a.quarto-xref::before, .slides a.quarto-xref::after,
+.slides .references a::before, .slides .references a::after,
+.slides #refs a::before, .slides #refs a::after {
+  content: none !important;
+}
+.slides a.quarto-xref, .slides .references a, .slides #refs a {
+  font-family: inherit !important;
+  font-weight: bold;
+}
+.slides #refs {
+  font-size: 0.85em;
+}
+
+/* Şekil alt yazıları */
+.slides figcaption, .slides caption {
+  font-style: italic;
+  font-size: 0.85em;
+  color: #444;
+}
+
+/* Araştırma sorusu ve ana mesaj kutuları */
+.slides p.soru, .slides p.mesaj {
+  padding: 0.8em 1em;
+  border-left: 0.4em solid #000080;
+  background: #EEF0FA;
+  font-size: 1.2em;
+  font-weight: bold;
+}
+.slides p.mesaj {
+  border-left-color: #E69F00;
+  background: #FFF6E5;
+}
+
+/* Tablo */
+.slides .level2 table {
+  border-collapse: collapse;
+  margin-left: auto;
+  margin-right: auto;
+}
+.slides .level2 th, .slides .level2 td {
+  padding: 0.3em 1.2em;
+  border-bottom: 1px solid #ccc;
+}
+</style>

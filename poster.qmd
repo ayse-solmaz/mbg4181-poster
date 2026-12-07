@@ -1,0 +1,210 @@
+---
+title: "Penguenlerde Gaga Ölçüleri: Tür Bilgisi Göz Ardı Edilince İlişki Tersine Dönüyor"
+author:
+  - name: "Ayşenur Solmaz (25023659)"
+    affiliations:
+      - "MBG4181 Biyolojik Veri Analizi ve Görüntüleme"
+lang: tr
+format:
+  docposter-html:
+    fill-page: true
+    embed-resources: true
+    include-in-header: poster-stil.html
+    css: poppins.css
+csl: Resources/american-chemical-society.csl
+references:
+  - id: horst2020
+    type: article
+    title: "palmerpenguins: Palmer Archipelago (Antarctica) penguin data"
+    author:
+      - family: Horst
+        given: Allison M.
+      - family: Hill
+        given: Alison P.
+      - family: Gorman
+        given: Kristen B.
+    issued:
+      year: 2020
+    URL: "https://allisonhorst.github.io/palmerpenguins/"
+  - id: gorman2014
+    type: article-journal
+    title: "Ecological sexual dimorphism and environmental variability within a community of Antarctic penguins (genus Pygoscelis)"
+    author:
+      - family: Gorman
+        given: Kristen B.
+      - family: Williams
+        given: Tony D.
+      - family: Fraser
+        given: William R.
+    container-title: "PLoS ONE"
+    volume: 9
+    issue: 3
+    page: e90081
+    issued:
+      year: 2014
+    DOI: "10.1371/journal.pone.0090081"
+  - id: wickham2023
+    type: book
+    title: "R for Data Science (2nd ed.)"
+    author:
+      - family: Wickham
+        given: Hadley
+      - family: Çetinkaya-Rundel
+        given: Mine
+      - family: Grolemund
+        given: Garrett
+    publisher: "O'Reilly"
+    issued:
+      year: 2023
+    URL: "https://r4ds.hadley.nz/"
+---
+
+```{r}
+#| label: setup
+#| include: false
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
+                      dev = "ragg_png", dpi = 300, fig.width = 8, fig.height = 6)
+library(tidyverse)
+library(palmerpenguins)
+
+# Grafiklerde de Poppins kullan: bilgisayarda kurulu değilse fonts/ klasöründen yükle
+if (!"Poppins" %in% c(systemfonts::system_fonts()$family,
+                      systemfonts::registry_fonts()$family))
+systemfonts::register_font(
+  name = "Poppins",
+  plain = "fonts/Poppins-Regular.ttf", bold = "fonts/Poppins-Bold.ttf",
+  italic = "fonts/Poppins-Italic.ttf", bolditalic = "fonts/Poppins-BoldItalic.ttf"
+)
+
+# Eksik ölçümü olan satırları çıkar
+peng <- penguins |>
+  drop_na(bill_length_mm, bill_depth_mm, body_mass_g, sex)
+
+tur_renk <- c(Adelie = "#E69F00", Chinstrap = "#8B5FBF", Gentoo = "#1B9E77")
+tema <- theme_minimal(base_size = 22, base_family = "Poppins") +
+  theme(legend.position = "top", panel.grid.minor = element_blank(),
+        axis.title = element_text(face = "bold", colour = "#000080"),
+        legend.title = element_text(face = "bold", colour = "#000080"))
+
+# Metinde kullanılacak sayılar (elle yazılmaz, veriden hesaplanır)
+n_toplam <- nrow(peng)
+r_genel  <- cor(peng$bill_length_mm, peng$bill_depth_mm)
+r_tur    <- peng |>
+  group_by(species) |>
+  summarise(r = cor(bill_length_mm, bill_depth_mm))
+```
+
+<!-- ===================== 1. SÜTUN: Soru ve yöntem ===================== -->
+
+# {.col-3}
+
+## Giriş
+
+- Gaga uzunluğu ve derinliği, penguenlerin beslenme biçimini yansıtan temel morfolojik ölçülerdir [@gorman2014].
+- Palmer Takımadaları'nda (Antarktika) üç *Pygoscelis* türü birlikte yaşar: **Adelie**, **Chinstrap** ve **Gentoo**.
+- Gruplar birleştirilerek yapılan analizler, grup içindeki gerçek ilişkiyi gizleyebilir.
+
+## Araştırma sorusu
+
+<p class="soru">Gaga uzunluğu arttıkça gaga derinliği artar mı, azalır mı? Cevap, türü hesaba katıp katmamamıza bağlı mı?</p>
+
+## Veri ve yöntem
+
+- **Veri:** `palmerpenguins` paketi [@horst2020]; eksik ölçümler çıkarıldıktan sonra **`r n_toplam` birey**.
+- **Araçlar:** R, `tidyverse` (`dplyr`, `ggplot2`) ve Quarto [@wickham2023].
+- **Adımlar:**
+  1. `drop_na()` ile eksik satırları temizleme
+  2. `group_by()` + `summarise()` ile tür bazında özet ve Pearson korelasyonu
+  3. `ggplot2` ile görselleştirme, `geom_smooth(method = "lm")` ile doğrusal eğilim
+
+```{r}
+#| label: fig-veri
+#| fig-height: 6
+#| fig-cap: "Örneklem yapısı: her adada hangi türden kaç birey ölçüldü."
+peng |>
+  count(island, species) |>
+  ggplot(aes(x = island, y = n, fill = species)) +
+  geom_col(position = position_dodge(preserve = "single"), width = 0.7) +
+  geom_text(aes(label = n), position = position_dodge(width = 0.7),
+            vjust = -0.4, size = 6, family = "Poppins") +
+  scale_fill_manual(values = tur_renk) +
+  labs(x = "Ada", y = "Birey sayısı", fill = "Tür") +
+  expand_limits(y = 135) +
+  tema
+```
+
+<!-- ===================== 2. SÜTUN: Ana bulgu ===================== -->
+
+# {.col-3}
+
+## Bulgu 1 · Tüm veri birlikte
+
+```{r}
+#| label: fig-genel
+#| fig-height: 7
+#| fig-cap: "Türler birleştirildiğinde gaga uzunluğu arttıkça derinliği azalıyor gibi görünüyor."
+ggplot(peng, aes(bill_length_mm, bill_depth_mm)) +
+  geom_point(colour = "grey45", alpha = 0.6, size = 2.5) +
+  geom_smooth(method = "lm", se = TRUE, colour = "black", linewidth = 1.3) +
+  labs(x = "Gaga uzunluğu (mm)", y = "Gaga derinliği (mm)") +
+  tema
+```
+
+Tüm bireyler birlikte incelendiğinde korelasyon **r = `r round(r_genel, 2)`**.
+
+## Bulgu 2 · Türlere ayırınca
+
+```{r}
+#| label: fig-tur
+#| fig-height: 8.5
+#| fig-cap: "Aynı veri türlere ayrıldığında her türde eğilim pozitif (Simpson paradoksu)."
+ggplot(peng, aes(bill_length_mm, bill_depth_mm, colour = species)) +
+  geom_point(alpha = 0.7, size = 2.5) +
+  geom_smooth(method = "lm", se = FALSE, linewidth = 1.5) +
+  geom_smooth(aes(group = 1), method = "lm", se = FALSE,
+              colour = "black", linetype = "dashed", linewidth = 1) +
+  scale_colour_manual(values = tur_renk) +
+  labs(x = "Gaga uzunluğu (mm)", y = "Gaga derinliği (mm)", colour = "Tür") +
+  tema
+```
+
+```{r}
+#| label: tbl-r
+#| tbl-cap: "Tür bazında Pearson korelasyon katsayıları."
+r_tur |>
+  mutate(r = round(r, 2)) |>
+  rename(Tür = species, `Korelasyon (r)` = r) |>
+  knitr::kable()
+```
+
+<!-- ===================== 3. SÜTUN: Destekleyici bulgu, sonuç ===================== -->
+
+# {.col-3}
+
+## Bulgu 3 · Vücut ağırlığı
+
+```{r}
+#| label: fig-agirlik
+#| fig-cap: "Vücut ağırlığı tür ve cinsiyete göre. Gentoo belirgin biçimde daha ağır."
+ggplot(peng, aes(species, body_mass_g / 1000, fill = sex)) +
+  geom_boxplot(width = 0.65, outlier.alpha = 0.4) +
+  scale_fill_manual(values = c(female = "#F4A6A6", male = "#7FB3D5"),
+                    labels = c(female = "Dişi", male = "Erkek")) +
+  labs(x = "Tür", y = "Vücut ağırlığı (kg)", fill = "Cinsiyet") +
+  tema
+```
+
+Gentoo hem en ağır tür hem de en sığ gagaya sahip. Türler arasındaki bu büyüklük farkı, @fig-genel'deki genel negatif eğilimi oluşturan şeydir.
+
+## Sonuç
+
+<p class="mesaj">Türler birleştirildiğinde negatif görünen ilişki (@fig-genel), her türün kendi içinde pozitiftir (@fig-tur). Biyolojik verilerde gruplayıcı değişkenler hesaba katılmadan yorum yapılmamalıdır.</p>
+
+- Bu örnek, **Simpson paradoksunun** gerçek bir biyolojik veride görülebileceğini gösteriyor.
+- Keşifsel analizde ilk adım: veriyi anlamlı gruplara (tür, cinsiyet, ada) göre renklendirerek çizmek.
+- İleride: tür ve cinsiyeti birlikte içeren doğrusal model (`lm(bill_depth_mm ~ bill_length_mm * species)`).
+
+## Kaynaklar
+
+::: {#refs}
+:::

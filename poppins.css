@@ -1,0 +1,58 @@
+/* Poppins yazı tipi (SIL Open Font License, fonts/OFL.txt) */
+@font-face {
+  font-family: 'Poppins';
+  src: url('fonts/Poppins-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Poppins';
+  src: url('fonts/Poppins-Italic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: italic;
+}
+@font-face {
+  font-family: 'Poppins';
+  src: url('fonts/Poppins-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Poppins';
+  src: url('fonts/Poppins-BoldItalic.ttf') format('truetype');
+  font-weight: 700;
+  font-style: italic;
+}
+
+/* Renk ve yazı tipi: lacivert (#000080) ve Poppins */
+:root {
+  --base-font-family: 'Poppins', sans-serif !important;
+  --header-font-family: 'Poppins', sans-serif !important;
+  --header-color: #000080 !important;
+  --other-color-for-h2-gradient: #000080 !important;
+}
+
+body, .slides {
+  font-family: 'Poppins', sans-serif;
+}
+
+.slides > header h1.title, .slides .level2 h2 {
+  font-family: 'Poppins', sans-serif !important;
+  font-weight: 700 !important;
+}
+.slides > header h1.title {
+  color: #000080;
+}
+.slides > header {
+  color: #000080;
+  font-weight: 700;
+}
+
+/* Tek kurum olduğu için numara ve madde işareti gerekmiyor */
+.slides > header sup {
+  display: none;
+}
+.slides > header ol.affiliations li::before,
+.slides > header ol.affiliations li::after {
+  content: none !important;
+}

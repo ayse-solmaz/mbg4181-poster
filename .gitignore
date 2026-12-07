@@ -1,0 +1,15 @@
+# Quarto / R ara dosyaları
+poster.html
+poster_files/
+*_cache/
+.quarto/
+/.luarc.json
+
+# RStudio
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+/.quarto/
+**/*.quarto_ipynb
+Rplots.pdf
